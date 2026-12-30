@@ -6,6 +6,8 @@ AR_PART(function (root) {
   AR.score = (f, s) => { const w = f.win === s ? 1 : 0, d = f.dealt[s], e = f.dealt[1 - s]; return w + 0.5 * d / (d + e + 20) + (w && f.how === 1 ? 0.15 : 0) - (d + e < 10 ? 0.35 : 0) + (w ? 0 : 0.15 * f.t / 25); };
   // n판 붙여 평균 점수와 이긴 수
   AR.trial = function (A, g, opps, n, seed) { let s = 0, w = 0; for (let i = 0; i < n; i++) { const o = opps[(i + seed) % opps.length], side = i & 1, f = side ? A.fight(o, g, seed * 131 + i) : A.fight(g, o, seed * 131 + i); s += AR.score(f, side); if (f.win === side) w++; } return { s: s / n, w, n }; };
+  // 두 로봇만 n판. 자리를 번갈아 바꿈. a가 이긴 수
+  AR.duel = function (A, a, b, n, seed) { let w = 0; for (let i = 0; i < n; i++) if (i & 1 ? A.fight(b, a, seed + i).win === 1 : A.fight(a, b, seed + i).win === 0) w++; return w; };
   // 공개 스파링: 늘 같은 열두 상대와 네 판씩
   AR.spar = (A, g, panel, seed) => { const t = AR.trial(A, g, panel, 48, seed || 7); return [t.w, t.n]; };
   // 두 부모에게서 후보를 많이 만들어 겨루게 하고 가장 나은 하나를 남김

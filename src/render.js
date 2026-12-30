@@ -47,13 +47,17 @@
     const cm = new T.Matrix4(), ce = new T.Euler(), cs3 = V(1, 1, 1);
     const drawCrowd = t => { jump *= 0.985; for (let i = 0; i < crowd.length; i++) { const c = crowd[i], h = Math.max(0, Math.sin(t * (5 + c.s * 2) + c.p)) * (0.05 + jump * 0.5); ce.set(0, c.a + Math.sin(t * 0.7 + c.p) * 0.12, Math.sin(t * 3 + c.p) * (0.03 + jump * 0.14)); tq.setFromEuler(ce); tv.set(c.x, c.y + h, c.z); cs3.setScalar(c.s); cs3.y *= 1 + h * 0.15; cm.compose(tv, tq, cs3); for (const m of crowdM) m.setMatrixAt(i, cm); } for (const m of crowdM) m.instanceMatrix.needsUpdate = true; };
 
+    // 인간형 리그의 울타리: 석쇠. 카메라 쪽 칸은 걷어 둠
+    const fence = new T.Group(); fence.visible = false; world.add(fence); { const n = 20, R = 4.92, w = mat('#aeb6c0', 0.85, 0.3), post = mat('#e0483a', 0.1, 0.4); for (let i = 0; i < n; i++) { const g = new T.Group(), a0 = i / n * 6.2832, a1 = (i + 1) / n * 6.2832; g.userData.a = (a0 + a1) / 2; const P = (a, y) => V(Math.sin(a) * R, y, Math.cos(a) * R); { const p = tube(g, post, 0.05); span(p, P(a0, -0.1), P(a0, 1.75)); add(g, G.low, post, Math.sin(a0) * R, 1.78, Math.cos(a0) * R, 0.09); } for (let y = 0; y < 6; y++) { const t = tube(g, w, y === 5 ? 0.035 : 0.014); t.castShadow = y === 5; span(t, P(a0, 0.3 + y * 0.28), P(a1, 0.3 + y * 0.28)); } for (let k = 1; k < 6; k++) { const a = a0 + (a1 - a0) * k / 6, t = tube(g, w, 0.01); t.castShadow = false; const q = P(a0, 0).lerp(P(a1, 0), k / 6); span(t, V(q.x, 0.3, q.z), V(q.x, 1.7, q.z)); void a; } fence.add(g); } }
+
     // ---------- 로봇 ----------
     const faces = {}; // 텔레비전 얼굴
     const face = (k, eye) => faces[k + eye] || (faces[k + eye] = tex(128, 128, (g, w, h) => { g.scale(1, 4 / 3); h = 96; g.fillStyle = '#16302c'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = k === 'hurt' ? '#ffd35c' : k === 'dead' ? '#ff7a6b' : '#8dffd0'; g.lineWidth = 7; g.lineCap = 'round'; for (const x of [40, 88]) { const s = x < 64 ? -1 : 1; if (k === 'dead') { g.beginPath(); g.moveTo(x - 11, 30); g.lineTo(x + 11, 54); g.moveTo(x + 11, 30); g.lineTo(x - 11, 54); g.stroke(); } else if (k === 'dizzy') { g.lineWidth = 4; g.beginPath(); for (let a = 0; a < 14; a += 0.3) g.lineTo(x + Math.cos(a) * a * 1.15, 42 + Math.sin(a) * a * 1.15); g.stroke(); g.lineWidth = 7; } else { g.beginPath(); g.ellipse(x, 44, 9, k === 'hurt' ? 5 : 13, 0, 0, 7); g.fill(); if (eye % 2) { g.beginPath(); g.moveTo(x + s * 15, 18); g.lineTo(x - s * 11, 27); g.stroke(); } } } g.lineWidth = 6; g.beginPath(); if (k === 'ok') g.arc(64, 62, 13, 0.3, 2.84); else if (k === 'dizzy' || k === 'dead') { g.moveTo(46, 78); for (let i = 1; i < 7; i++) g.lineTo(46 + i * 6, i % 2 ? 72 : 80); } else g.ellipse(64, 76, 10, 6, 0, 0, 7); g.stroke(); }));
     const plate = n => tex(128, 128, g => { g.scale(4 / 3, 4 / 3); g.fillStyle = '#fff'; g.beginPath(); g.arc(48, 48, 46, 0, 7); g.fill(); g.strokeStyle = '#231a17'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#231a17'; g.font = '700 52px "Do Hyeon", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 48, 51); });
     const CORNER = ['#e4164b', '#1747b5'], steel = mat('#8b929d', 0.75, 0.38), dark = mat('#34383f', 0.3, 0.55), rubber = mat('#24262b', 0, 0.85), joint = mat('#f0a02b', 0.25, 0.4), white = mat('#ffffff', 0, 0.4), ink = mat('#231a17', 0, 0.5);
+    const tools = { T, mat, G, add, tube, span, face, scene, tex, env, plate, V, CORNER, col };
     function build(spec, who) {
-      const d = spec.d, look = spec.look, S = AR.SKINS[look.skin], grp = new T.Group(), body = mat(S.body, S.metal, S.metal > 0.5 ? 0.28 : 0.38), trim = mat(S.trim, 0.15, 0.4), parts = []; scene.add(grp);
+      if (spec.d.man) return AR.buildMan(tools, spec, who); const d = spec.d, look = spec.look, S = AR.SKINS[look.skin], grp = new T.Group(), body = mat(S.body, S.metal, S.metal > 0.5 ? 0.28 : 0.38), trim = mat(S.trim, 0.15, 0.4), parts = []; scene.add(grp);
       const torso = new T.Group(); grp.add(torso); parts[0] = torso; const r = d.r, hl = d.hl, c = new T.Group(); c.position.y = d.up; torso.add(c);
       // 몸통: 캡슐이지만 살림살이처럼 보이게
       const inner = new T.Group(); if (d.axis === 0) inner.rotation.z = Math.PI / 2; else if (d.axis === 2) inner.rotation.x = Math.PI / 2; c.add(inner);
@@ -120,24 +124,25 @@
     }
 
     // ---------- 그리기 ----------
-    let bots = [], time = 0; const free = b => { scene.remove(b.grp); for (const l of b.legs) if (l.own) l.own.dispose(); };
+    let bots = [], time = 0; const free = b => { scene.remove(b.grp); if (b.man) { b.own.forEach(g => g.dispose()); return; } for (const l of b.legs) if (l.own) l.own.dispose(); };
     // 청소 놀이에 쓰는 나사
     const bolts = [], ray = new T.Raycaster(), boltG = new T.Group(); scene.add(boltG);
     const api = {
       three: true, renderer, scene, cam,
-      setFight(specs) { bots.forEach(free); bots = (specs || []).map(build); },
+      setFight(specs) { bots.forEach(free); bots = (specs || []).map(build); fence.visible = bots.length ? !!bots[0].man : fence.visible; }, setFence(on) { fence.visible = on; },
       resize(w, h, dpr) { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); },
       event(e, S) { const E = AR.EV, x = e.x, y = e.y, z = e.z, big = Math.min(1.5, 0.55 + e.s / 22);
-        if (e.type === E.HIT || e.type === E.CLASH) { spark(x, y, z, Math.min(14, 3 + e.s * 0.6), ['#ffe27a', '#ff9a3d', '#fff4d6'], 2 + e.s * 0.08, 0.05, 0.4); if (e.s > 7) { jump = Math.min(1, jump + e.s / 60); say({ 0: '퍽!', 1: '뿅!', 2: '콕!', 3: '드르륵', 4: '댕!', 5: '뽁!' }[e.w] || '쿵!', x, y, z, big); spark(x, y, z, 4, ['#8b929d', '#f0a02b'], 3, 0.07, 1.4); } }
+        if (e.type === E.HIT || e.type === E.CLASH) { spark(x, y, z, Math.min(14, 3 + e.s * 0.6), ['#ffe27a', '#ff9a3d', '#fff4d6'], 2 + e.s * 0.08, 0.05, 0.4); if (e.s > 7) { jump = Math.min(1, jump + e.s / 60); say({ 0: '퍽!', 1: '뿅!', 2: '콕!', 3: '드르륵', 4: '댕!', 5: '뽁!', 10: '퍽!', 11: '딱!', 12: '뻥!', 13: '쿵!' }[e.w] || '쿵!', x, y, z, big); spark(x, y, z, 4, ['#8b929d', '#f0a02b'], 3, 0.07, 1.4); } }
         else if (e.type === E.ARMOFF) { say('빠직!', x, y, z, 1.25, '#1747b5'); spark(x, y, z, 26, ['#8b929d', '#f0a02b', '#ffe27a'], 4, 0.08, 1.8); puff(x, y, z, 6, '#d8d2c8', 0.16, 0.8); jump = 1; }
         else if (e.type === E.HEADOFF) { say('뿅?!', x, y + 0.3, z, 1.5, '#1747b5'); spark(x, y, z, 26, ['#ffe27a', '#e23a2c', '#8dffd0'], 4.5, 0.07, 1.5); jump = 1; }
+        else if (e.type === E.TAKE) { puff(x, 0.15, z, 14, '#f0dfb8', 0.24, 0.8); say('철퍼덕!', x, y + 0.3, z, 1.5, '#1c7868'); jump = 1; } else if (e.type === E.PIN) say(String(e.part), x, y + 0.5, z, 1 + e.part * 0.15, '#1747b5');
         else if (e.type === E.STICK) say('뽁!', x, y, z, 0.95, '#1c7868'); else if (e.type === E.DOWN) { puff(x, 0.15, z, 9, '#f0dfb8', 0.2, 0.7); say('꽈당', x, y, z, 1); jump = Math.min(1, jump + 0.4); }
         else if (e.type === E.KO) { for (let i = 0; i < 3; i++) spark(x, y + 0.2, z, 26, ['#8b929d', '#ffe27a', '#f0a02b', '#e23a2c'], 5, 0.09, 2.4); puff(x, y, z, 16, '#e9e2d6', 0.3, 1.1); say('쾅!!', x, y + 0.4, z, 2.1); jump = 1; } else if (e.type === E.OUT) { say('으악~', x, 0.5, z, 1.5, '#1747b5'); jump = 1; } },
       confetti() { for (let i = 0; i < 5; i++) spark((rnd() - 0.5) * 6, 5, (rnd() - 0.5) * 6, 22, ['#e4164b', '#1747b5', '#f0c43a', '#2f8a58', '#fff'], 2, 0.09, 3.5); jump = 1; },
       cheer(k) { jump = Math.max(jump, k); },
       setBolts(list) { while (boltG.children.length) boltG.remove(boltG.children[0]); bolts.length = 0; for (const p of list || []) { const g = new T.Group(); g.position.set(p[0], 0.16, p[1]); add(g, G.hex, steel, 0, 0.1, 0, 0.24, 0.13, 0.24); add(g, G.cyl, mat('#b8bfc8', 0.8, 0.3), 0, -0.02, 0, 0.11, 0.36, 0.11); g.rotation.z = 0.5; const hit = new T.Mesh(G.low, new T.MeshBasicMaterial({ visible: false })); hit.scale.setScalar(0.62); g.add(hit); hit.userData.i = bolts.length; boltG.add(g); bolts.push({ g, hit }); } },
       pickBolt(nx, ny) { ray.setFromCamera({ x: nx, y: ny }, cam); const h = ray.intersectObjects(bolts.filter(b => b.g.visible).map(b => b.hit)); if (!h.length) return -1; const i = h[0].object.userData.i; bolts[i].g.visible = false; const p = bolts[i].g.position; spark(p.x, p.y, p.z, 10, ['#ffe27a', '#8b929d'], 2.5, 0.06, 0.6); return i; },
-      draw(S, dt, c) { time += dt; if (S) for (let k = 0; k < bots.length; k++) pose(bots[k], S, k * AR.SNAP.ROBOT, time, dt); for (const b of bolts) b.g.rotation.y += dt * 2; drawCrowd(time); fx(dt); cam.fov = c.fov; cam.position.set(c.eye[0], c.eye[1], c.eye[2]); cam.lookAt(c.at[0], c.at[1], c.at[2]); renderer.render(scene, cam); },
+      draw(S, dt, c) { time += dt; if (S) for (let k = 0; k < bots.length; k++) { if (bots[k].man) bots[k].pose(S, k * AR.SNAP.ROBOT); else pose(bots[k], S, k * AR.SNAP.ROBOT, time, dt); } for (const b of bolts) b.g.rotation.y += dt * 2; drawCrowd(time); fx(dt); if (fence.visible) { const a = Math.atan2(c.eye[0], c.eye[2]); for (const g of fence.children) { let q = g.userData.a - a; q = Math.abs(((q + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI); g.visible = q > 1.15 || c.eye[1] > 6; } } cam.fov = c.fov; cam.position.set(c.eye[0], c.eye[1], c.eye[2]); cam.lookAt(c.at[0], c.at[1], c.at[2]); renderer.render(scene, cam); },
       dispose() { renderer.dispose(); }
     };
     return api;

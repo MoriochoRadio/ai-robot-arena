@@ -3,5 +3,5 @@
   root.AR = root.AR || {};
   root.AR_PARTS = [];
   root.AR_PART = def => { root.AR_PARTS.push('(' + def + ')(self);'); def(root); };
-  root.AR.workerSource = () => 'self.AR={};self.ARENA_WASM=' + JSON.stringify(root.ARENA_WASM || '') + ';' + root.AR_PARTS.join('\n');
+  root.AR.workerSource = () => 'self.AR={};self.ARENA_WASM=' + JSON.stringify(root.ARENA_WASM || '') + ';self.MMA_WASM=' + JSON.stringify(root.MMA_WASM || '') + ';' + root.AR_PARTS.join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);

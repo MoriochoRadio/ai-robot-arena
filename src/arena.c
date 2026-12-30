@@ -277,9 +277,10 @@ static void damage(int who, int part, float d, V p, int by, float js_) { // who�
   }
 }
 
+static int flip; // 계산 순서 때문에 한쪽이 유리하지 않게, 매번 누구부터 풀지 바꿈
 static void substep(float h) {
-  nj = na_ = nc = 0;
-  for (int k = 0; k < 2; k++) {
+  nj = na_ = nc = 0; flip ^= 1;
+  for (int kk = 0; kk < 2; kk++) { int k = kk ^ flip;
     R *o = &W0->r[k]; B *t = &o->b[0]; float pw = o->power, alive = t->hp > 0 && !W0->over ? 1 : 0; if (W0->over && W0->win == k) alive = 1;
     for (int i = 0; i < NB; i++) { B *b = &o->b[i]; if (!b->on) continue; b->v.y -= GRAV * h; b->w = mul(b->w, 1 - 0.4f * h); }
     // 다리: 바닥을 향한 스프링과 마찰로 버티고 움직임
@@ -331,6 +332,7 @@ static void substep(float h) {
   for (int i = 0; i < nc; i++) { C *c = &ct[i]; if (c->jn <= 0) continue;
     if (c->o1 < 0) { B *y = c->b; if (c->i1 == 0 && c->vn0 < -4.5f) { int who = y == &W0->r[0].b[0] ? 0 : 1; float d = (-c->vn0 - 4.5f) * 1.6f; if (y->on == 1 && !W0->over) { y->hp -= d; W0->r[who].taken += d; } } continue; }
     int bi[2] = { c->i1 >> 2, c->i2 >> 2 }, cc[2] = { c->i1 & 3, c->i2 & 3 }; float v = mx(0, -c->vn0 - 0.8f), J_ = mn(c->jn, c->kn * 26);
+    float dm[2] = { 0, 0 }; int wp[2] = { -1, -1 }, clash = bi[0] > 1 && bi[1] > 1;
     for (int s = 0; s < 2; s++) { // s가 때리고 1-s가 맞음
       R *o = &W0->r[s]; B *x = &o->b[bi[s]], *y = &W0->r[1 - s].b[bi[1 - s]]; if (x->on != 1 || y->on != 1 || o->b[0].hp <= 0) continue; float dmg = 0, k = x->sharp; int wpn = -1; Arm *A = 0;
       if (bi[s] > 1) { A = &o->a[(bi[s] - 2) / 2]; if (bi[s] & 1) { wpn = A->weapon; if (cc[s] == 0) { k = 0.35f; wpn = -1; } } }
@@ -339,10 +341,9 @@ static void substep(float h) {
       if (v > 0) { float J2 = c->kn * v; dmg = k * 4.5f * mx(0, J2 - 0.45f); int slot = bi[1 - s]; float *lt = &W0->r[1 - s].hitT[slot]; if (W0->t - *lt < 0.12f) dmg *= 0.25f; else if (dmg > 1) *lt = W0->t; }
       if (wpn == W_FAN) dmg += 32.0f * h * A->size;
       if (wpn == W_PLUNGER && !A->stuck && A->cool <= 0 && !W0->over && (bi[1 - s] != 0 || v > 0)) { A->stuck = 1; A->st = 1.3f; A->sb_i = bi[1 - s]; V q = c->p; A->sa = mtv(&x->R, sub(q, x->p)); A->sb = mtv(&y->R, sub(q, y->p)); event(EV_STICK, s, bi[1 - s], v, q, (bi[s] - 2) / 2); }
-      if (dmg <= 0) continue; if (wpn >= 0) dmg *= TU[wpn];
-      int clash = bi[0] > 1 && bi[1] > 1; if (clash) dmg *= 0.55f;
-      damage(1 - s, bi[1 - s], dmg, c->p, bi[s], J_); if (dmg > 2.2f) event(clash ? EV_CLASH : EV_HIT, 1 - s, bi[1 - s], dmg, c->p, wpn);
-    } }
+      if (dmg <= 0) continue; if (wpn >= 0) dmg *= TU[wpn]; dm[s] = clash ? dmg * 0.55f : dmg; wp[s] = wpn; }
+    for (int q = 0; q < 2; q++) { int s = q ^ flip; if (dm[s] <= 0) continue; damage(1 - s, bi[1 - s], dm[s], c->p, bi[s], J_); if (dm[s] > 2.2f) event(clash ? EV_CLASH : EV_HIT, 1 - s, bi[1 - s], dm[s], c->p, wp[s]); }
+    }
   for (int k = 0; k < 2; k++) for (int i = 0; i < NB; i++) { B *q = &W0->r[k].b[i]; if (!q->on) continue; float l = len(q->v); if (l > 18) q->v = mul(q->v, 18 / l); l = len(q->w); if (l > 30) q->w = mul(q->w, 30 / l);
     q->p = mad(q->p, q->v, h); Q o = q->q; float hx = 0.5f * h; Q d = { q->w.x * hx, q->w.y * hx, q->w.z * hx, 0 }; Q n = qmul(d, o); o.x += n.x; o.y += n.y; o.z += n.z; o.w += n.w; float s = 1 / sq(o.x * o.x + o.y * o.y + o.z * o.z + o.w * o.w); o.x *= s; o.y *= s; o.z *= s; o.w *= s; q->q = o; refresh(q); }
 }
@@ -371,7 +372,7 @@ E(gen) float *gen(int i) { return genBuf[i]; }
 E(outp) float *outp(void) { return out; }
 E(genLen) int genLen(int k) { static const int t[] = { G_LEN, G_BODY, G_ONE, G_ARM, ND, HD, OD, NI, HI, OI }; return t[k]; }
 E(begin) void begin(u32 seed) { // 같은 씨앗 = 같은 컨디션, 같은 시작 자리, 같은 경기
-  W *w = W0; w->rng = seed * 2654435761u ^ 0x9e3779b9u; if (!w->rng) w->rng = 1; for (int i = 0; i < 6; i++) rnd(); w->t = 0; w->frame = 0; w->over = 0; w->win = -1; w->how = 0; w->quiet = 0; w->nev = 0; w->approach = 0;
+  W *w = W0; w->rng = seed * 2654435761u ^ 0x9e3779b9u; if (!w->rng) w->rng = 1; for (int i = 0; i < 6; i++) rnd(); w->t = 0; w->frame = 0; w->over = 0; w->win = -1; w->how = 0; flip = seed & 1; w->quiet = 0; w->nev = 0; w->approach = 0;
   worldB.im = 0; worldB.on = 1; worldB.p = v3(0, 0, 0); float th0 = rf() * 0.5f - 0.25f, gap = 2.2f + rf() * 0.5f;
   for (int k = 0; k < 2; k++) { decode(&w->r[k], genBuf[k]); float pw = 0.88f + 0.24f * (rf() + rf()) * 0.5f; int loose = rf() < 0.22f ? (int)(rf() * w->r[k].na) : -1; if (loose >= w->r[k].na) loose = -1; conds[k] = pw; conds[2 + k] = loose; float sg = k ? 1 : -1;
     place(&w->r[k], v3(sg * gap * cs(th0), 0, sg * gap * sn(th0)), (k ? -PI / 2 : PI / 2) - th0 + (rf() - 0.5f) * 0.7f, pw, loose); }

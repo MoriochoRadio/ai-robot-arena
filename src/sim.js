@@ -6,7 +6,7 @@ AR_PART(function (root) {
   AR.LEGS = ['바퀴', '두 발', '거미 다리', '스프링 외발', '무한궤도'];
   AR.WEAPONS = ['고무장갑 주먹', '망치', '포크', '선풍기 날', '프라이팬', '뚫어뻥'];
   AR.HOW = { 1: 'KO', 2: '장외', 3: '판정', 4: '다운 KO' };
-  AR.EV = { HIT: 1, ARMOFF: 2, HEADOFF: 3, DOWN: 4, UP: 5, STICK: 6, OUT: 7, KO: 8, CLASH: 9, TIME: 10, COUNT: 11 };
+  AR.EV = { HIT: 1, ARMOFF: 2, HEADOFF: 3, DOWN: 4, UP: 5, STICK: 6, OUT: 7, KO: 8, CLASH: 9, TIME: 10, COUNT: 11, TAKE: 12, HOLD: 13, PIN: 14 };
   let mod = null;
   const bytes = () => { const s = root.atob(root.ARENA_WASM), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return b; };
   // 경기 하나를 담는 기계. 화면용과 훈련용이 서로 섞이지 않게 따로 만듭니다.
@@ -30,5 +30,5 @@ AR_PART(function (root) {
   const L = (() => { const t = []; const x = new WebAssembly.Instance(mod = mod || new WebAssembly.Module(bytes()), {}).exports; for (let i = 0; i < 10; i++) t.push(x.genLen(i)); return t; })();
   AR.G = { LEN: L[0], BODY: L[1], ONE: L[2], ARM: L[3], ND: L[4], HD: L[5], OD: L[6], NI: L[7], HI: L[8], OI: L[9] };
   AR.G.DRV = AR.G.BODY + 2 * AR.G.ONE;
-  AR.SNAP = { ROBOT: 10 * 9 + 6 * 4 + 16, BODY: 9, SUP: 90, MISC: 114 };
+  AR.SNAP = { ROBOT: 10 * 9 + 6 * 4 + 16, BODY: 9, SUP: 90, MISC: 114, HP: 8, NB: 10, STEP: 9 };
 });

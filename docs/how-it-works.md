@@ -56,14 +56,21 @@
 
 ## 배당
 
-공개된 스파링 전적, 무게, 체력, 팔 길이, 빠르기, 팔 수, 덜컹거리는 팔만 넣은 로지스틱 회귀입니다. 계수는 `tools/pack.cjs`가 미리 붙인 16,000판으로 맞췄습니다. 배당은 그 확률의 역수라서 수수료가 없습니다. 두 로봇의 궁합과 그날의 힘(88%에서 112%)은 배당에 들어가지 않습니다.
+로지스틱 회귀입니다. 들어가는 것은 공개된 스파링 전적, 무게, 체력, 팔 길이, 빠르기, 팔 수, 헐거운 팔, 지난 챔피언인지, 그리고 **두 로봇을 미리 붙여 본 맞대결 연습 12판**입니다. 맞대결 연습이 있어서 "이 무기는 저 몸에 강하다" 같은 궁합도 어느 정도 배당에 들어갑니다. 다만 12판뿐이라 운이 섞여 있습니다.
+
+계수는 `tools/leagues.cjs fit`이 게임과 똑같이 세대를 이어 가며 만든 대회 경기로 맞춥니다. 확인은 맞출 때 쓰지 않은 다른 대회들로 합니다. 배당은 그 확률의 역수라서 수수료가 없습니다. 그날의 힘(88%에서 112%)은 배당에 들어가지 않고 경기가 끝난 뒤 알려 줍니다.
+
+## 고친 것: 빨강 쪽 유리함
+
+처음에는 똑같은 로봇끼리 붙여도 빨강이 58~62% 이겼습니다. 물리를 푸는 순서가 늘 빨강 먼저였고, 한 번의 부딪힘에서 빨강의 손상이 먼저 계산됐기 때문입니다. 지금은 순서를 매번 바꾸고 양쪽 손상을 한꺼번에 계산합니다. 고친 뒤 거울 대결은 48.6%와 50.1%였습니다.
 
 ## 다시 훈련하기
 
 ```sh
 sh tools/build-arena.sh                       # clang, lld 필요
 node tools/train.cjs out 200 1 '{"free":70,"tune":[0.95,1.02,1.55,0.58,0.58,1.23,0.8,1.12,1.1,1.5,0.86]}'
-node tools/pack.cjs out 0,10,25,50,100,200 2 3
+node tools/pack.cjs out 0,10,30,60,120,200 2 3
 node tools/balance.cjs
-node tools/leagues.cjs run 4 12 out/leagues.json && node tools/leagues.cjs read out/leagues.json
+node tools/leagues.cjs run 4 12 out/leagues.json && node tools/leagues.cjs fit out/leagues.json
+node tools/leagues.cjs run 4 12 out/check.json x 100 && node tools/leagues.cjs read out/check.json
 ```
