@@ -7,7 +7,7 @@ AR_PART(function (root) {
   const JUNK = { spar: g => ({ spar: AR.spar(A, g, panel) }), breed: (m, r, t) => AR.breed(A, m.a, m.b, m.opps.concat(panel), r, t), drill: (g, r) => AR.drill(A, g, panel, r) };
   const MAN = { spar: g => MM().spar(A, g, panel), breed: (m, r, t) => MM().breed(A, m.a, m.b, m.opps.concat(panel), r, t), drill: (g, r) => MM().drill(A, g, panel, r) };
   root.onmessage = e => { const m = e.data; try {
-    if (m.op === 'init') { if (m.kind === 'man') { MM().nets = [m.net]; A = MM().makeArena(); K = MAN; } else { AR.TUNE = m.tune; A = AR.makeArena(); K = JUNK; } panel = m.panel; root.postMessage({ id: m.id, ok: 1 }); }
+    if (m.op === 'init') { if (m.kind === 'man') { MM().gyms = m.gyms; A = MM().makeArena(); K = MAN; } else { AR.TUNE = m.tune; A = AR.makeArena(); K = JUNK; } panel = m.panel; root.postMessage({ id: m.id, ok: 1 }); }
     else if (m.op === 'spar') root.postMessage(Object.assign({ id: m.id }, K.spar(m.g)));
     else if (m.op === 'breed') { const r = AR.rng(m.seed), b = K.breed(m, r, p => root.postMessage({ id: m.id, p })); root.postMessage(Object.assign({ id: m.id, g: b.g, cand: b.cand, fights: b.fights }, K.spar(b.g))); }
     else if (m.op === 'odds') root.postMessage({ id: m.id, w: AR.duel(A, m.a, m.b, m.n, m.seed), n: m.n });

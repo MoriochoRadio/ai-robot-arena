@@ -2,12 +2,12 @@
   "name": "ai-robot-arena",
   "version": "1.0.0",
   "private": true,
-  "description": "스스로 진화한 고물 로봇들의 3D 격투 토너먼트",
+  "description": "스스로 배운 로봇들의 3D 격투 토너먼트. 고물 리그와 인간형 MMA",
   "scripts": {
     "start": "npx http-server . -p 8080 -c-1",
-    "test": "node --test tests/sim.test.cjs tests/house.test.cjs",
+    "test": "node --test tests/sim.test.cjs tests/house.test.cjs tests/man.test.cjs",
     "test:page": "xvfb-run -a node --test tests/page.test.cjs",
-    "build": "sh tools/build-arena.sh",
+    "build": "sh tools/build-arena.sh && sh tools/build-mma.sh",
     "train": "node tools/train.cjs out 220 1"
   },
   "devDependencies": { "@napi-rs/canvas": "1.2.1", "gl": "8.1.6", "jsdom": "31.3.0" }

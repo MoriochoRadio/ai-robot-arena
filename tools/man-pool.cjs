@@ -1,0 +1,10 @@
+// 인간형 경기를 여러 스레드로 나눠 돌림. 일감: { a: 유전자, b: 유전자, sa, sb: 신경망 번호, seed } -> 결과
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), os = require('os');
+const load = files => { const AR = require('./load.cjs')(['mma.wasm.js', 'mma.js', 'camp.js', 'look.js', 'house.js']); const up = f => AR.MM.unpackNet(require('./net.cjs').pack(f)); AR.MM.nets = files.stages.map(f => f ? up(f) : null); AR.MM.gyms = files.gyms.map(up); return AR; };
+if (!isMainThread) { const AR = load(workerData.files), A = AR.MM.makeArena(); parentPort.on('message', m => { parentPort.postMessage({ id: m.id, out: m.jobs.map(j => { const a = j.a, b = j.b; if (j.sa !== undefined) a.stage = j.sa; if (j.sb !== undefined) b.stage = j.sb; const f = A.fight(a, b, j.seed); return { win: f.win, how: f.how, t: f.t, dist: f.dist, s: f.s, dealt: f.dealt }; }) }); }); return; }
+// files: { stages: [파일 또는 빈칸], gyms: [파일 다섯] }
+module.exports = (files, th) => { const AR = load(files), n = th || +process.env.TH || os.cpus().length, ws = []; for (let i = 0; i < n; i++) ws.push(new Worker(__filename, { workerData: { files } }));
+  const run = jobs => new Promise(done => { const res = new Array(jobs.length), C = 8; let next = 0, left = Math.ceil(jobs.length / C); if (!left) return done(res); const give = w => { w.removeAllListeners('message'); if (next >= jobs.length) return; const at = next, part = jobs.slice(at, at + C); next += C; w.on('message', m => { m.out.forEach((o, i) => { res[at + i] = o; }); left--; if (!left) done(res); give(w); }); w.postMessage({ jobs: part }); }; ws.forEach(give); });
+  // 스파링: MM.spar와 같은 순서와 씨앗, 같은 셈
+  const spar = async (gs, panel) => { const N = AR.MM.SPAR, jobs = []; gs.forEach(g => { for (let i = 0; i < N; i++) { const o = panel[i % panel.length]; jobs.push(i & 1 ? { a: o, b: g, seed: 900 + i } : { a: g, b: o, seed: 900 + i }); } }); const R = await run(jobs); return gs.map((g, k) => { let c = k * N; const A = { fight: () => R[c++] }; return AR.MM.spar(A, g, panel, N); }); };
+  return { AR, run, spar, close: () => process.exit(0) }; };

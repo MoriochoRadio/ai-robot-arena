@@ -33,7 +33,7 @@ button.main{background:var(--tray);font-size:20px;min-height:54px;width:100%}but
 #tools{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 12px}
 
 #panel{background:var(--enamel);border-left:7px solid var(--rim);height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 22px;display:flex;flex-direction:column;gap:16px}
-#purse{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}#purse strong{font-size:30px;line-height:1}#purse span:last-child{font-size:14px;color:var(--soft)}
+#purse{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}#purse strong{font-size:30px;line-height:1}#purse>span{font-size:14px;color:var(--soft)}
 #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:3px solid var(--rim)}
 #tabs button{border:0;border-radius:10px 10px 0 0;padding:6px 2px;font-size:18px;background:none;color:var(--soft)}
 #tabs [aria-selected=true]{background:var(--rim);color:#fff}
@@ -82,3 +82,19 @@ svg.plot{width:100%;height:150px;display:block}svg.plot text{font:13px "IBM Plex
 @media(max-width:1100px) and (min-width:861px){body{grid-template-columns:minmax(0,1fr) 370px}#head h1{font-size:28px}}
 @media(max-width:860px){html,body{height:auto}body{display:block;overflow:visible}#stage{height:54vh;height:54svh;min-height:320px;position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#c5400f,var(--tarp2))}#panel{height:auto;overflow:visible;border-left:0;border-top:7px solid var(--rim);padding:14px 16px 28px}#view{touch-action:pan-y}#head{left:12px;top:8px}#head h1{font-size:21px}#head p{font-size:14px}#hud{top:54px;width:calc(100% - 20px);grid-template-columns:1fr 46px 1fr;gap:8px}.side b{font-size:17px}.bar{height:15px;border-width:2px}#clock{font-size:28px;height:40px;line-height:40px}#cast{bottom:58px;font-size:15px;padding:6px 11px;max-width:calc(100% - 20px)}#castWho{font-size:14px}#tools{bottom:8px;gap:6px}#tools button{min-height:44px;font-size:15px;padding:4px 11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#league{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#league button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 12px;min-height:58px}
+#league b{font-weight:400;font-size:20px}#league small{font:14px/1.25 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--soft)}
+#league [aria-pressed=true]{background:var(--ink);color:#fff}#league [aria-pressed=true] small{color:#e9dccb}
+.gas{display:block;height:9px;border:2px solid var(--ink);border-radius:5px;background:#55271a;overflow:hidden;margin-top:3px;width:62%}
+.gas i{display:block;height:100%;background:#ffd34d;transform-origin:left}.blue .gas{margin-left:auto}.blue .gas i{transform-origin:right}
+.grid{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.grid th,.grid td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;font-weight:400;white-space:nowrap}
+.grid th:first-child,.grid td:first-child{text-align:left}.grid tr:first-child th{color:var(--soft)}.grid .sum{font-weight:700}
+.heat td{text-align:center}.heat tr:first-child th+th{text-align:center;white-space:normal}
+.scroll{overflow-x:auto}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;flex-direction:row!important}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stack{display:flex!important;flex-direction:row!important;gap:4px!important;align-items:flex-end}.stack>div{flex:1;text-align:center}.stack small{font-size:12px;color:var(--soft)}
+.st{display:flex;flex-direction:column;height:130px;border-radius:5px;overflow:hidden}.st i{display:block;width:100%}
+.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}

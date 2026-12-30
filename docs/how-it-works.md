@@ -1,4 +1,6 @@
-# 어떻게 움직이나
+# 어떻게 움직이나 (고물 로봇 리그)
+
+인간형 리그는 [mma.md](mma.md)에 따로 적었습니다.
 
 ## 파일
 
@@ -13,7 +15,11 @@
 | `src/look.js`, `src/cast.js`, `src/sound.js` | 겉모습과 이름, 중계 말, 숫자로 만든 소리 |
 | `src/app.js` | 화면과 버튼 |
 | `data/robots.js` | 미리 진화시킨 로봇(단계마다 서른 대)과 배당 식 |
-| `tools/` | 훈련, 묶기, 재기 |
+| `src/mma.c`, `src/mma-web.c`, `src/mma.js` | 인간형 물리, 브라우저용 묶음, 껍데기. `tools/build-mma.sh`로 빌드 |
+| `src/man.js`, `src/man-app.js` | 인간형의 3D 겉모습과 중계, 인간형 리그의 화면 |
+| `native/ppo.c` | 인간형 훈련기 |
+| `data/man.js` | 훈련된 신경망, 선수 마흔 명, 상성표 |
+| `tools/` | 훈련, 묶기, 재기. `man-`으로 시작하는 것이 인간형 |
 
 ## 로봇 한 대
 
