@@ -1,0 +1,26 @@
+// 소리는 모두 숫자로 만듭니다. 소리 파일은 없습니다. 누르기 전에는 꺼져 있습니다.
+(function (root) {
+  'use strict';
+  const AR = root.AR, E = AR.EV;
+  AR.makeSound = function () {
+    let c = null, out, crowdG, noise, on = false, fanG, lastHit = 0;
+    const init = () => { const C = root.AudioContext || root.webkitAudioContext; if (!C) return false; c = new C(); const comp = c.createDynamicsCompressor(); out = c.createGain(); out.gain.value = 0.6; out.connect(comp); comp.connect(c.destination); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const n = c.createBufferSource(); n.buffer = noise; n.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = 0.7; crowdG = c.createGain(); crowdG.gain.value = 0.02; n.connect(f); f.connect(crowdG); crowdG.connect(out); n.start();
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 92; const lf = c.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 420; fanG = c.createGain(); fanG.gain.value = 0; o.connect(lf); lf.connect(fanG); fanG.connect(out); o.start(); return true; };
+    const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    const tone = (f0, f1, d, v, type, at) => { const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); env(g, t, 0.004, v, d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05); };
+    const burst = (f, q, d, v, type, at) => { const t = c.currentTime + (at || 0), n = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); n.buffer = noise; b.type = type || 'bandpass'; b.frequency.value = f; b.Q.value = q; env(g, t, 0.003, v, d); n.connect(b); b.connect(g); g.connect(out); n.start(t, Math.random()); n.stop(t + d + 0.05); };
+    const clang = (f, v, d) => { [1, 2.76, 5.4, 8.93].forEach((k, i) => tone(f * k, f * k * 0.995, d / (1 + i * 0.6), v / (1 + i), 'sine')); burst(3200, 0.8, 0.05, v * 0.8, 'highpass'); };
+    const cheer = (v, d) => { const t = c.currentTime; crowdG.gain.cancelScheduledValues(t); crowdG.gain.setTargetAtTime(v, t, 0.08); crowdG.gain.setTargetAtTime(0.02, t + d, 0.6); };
+    const S = { get on() { return on; }, toggle(v) { on = v === undefined ? !on : v; if (on) { if (!c && !init()) return on = false; c.resume(); } else if (c) c.suspend(); return on; },
+      bell(n) { if (!on) return; for (let i = 0; i < (n || 1); i++) { tone(1180, 1175, 0.9, 0.22, 'sine', i * 0.24); tone(2960, 2950, 0.5, 0.09, 'sine', i * 0.24); } },
+      event(e) { if (!on) return; const t = c.currentTime, k = Math.min(1, e.s / 20);
+        if (e.type === E.HIT || e.type === E.CLASH) { if (e.s < 3 || t - lastHit < 0.05) return; lastHit = t; const v = 0.1 + k * 0.32; if (e.w === 0) { tone(170, 60, 0.16, v * 1.5); burst(500, 0.7, 0.07, v); } else if (e.w === 1) { tone(900, 1700, 0.09, v * 0.55, 'square'); tone(1500, 700, 0.12, v * 0.5, 'square', 0.08); tone(140, 55, 0.2, v * 1.3); } else if (e.w === 2) { tone(2400, 2300, 0.12, v * 0.5); burst(4200, 2, 0.05, v * 0.6); } else if (e.w === 4) clang(420 + Math.random() * 60, v * 0.9, 1.1); else if (e.w === 5) { tone(300, 900, 0.09, v); } else if (e.w === 3) burst(1500 + Math.random() * 900, 3, 0.09, v * 0.7); else { clang(230 + Math.random() * 120, v * 0.6, 0.35); tone(110, 50, 0.18, v); } if (e.s > 14) cheer(0.13, 0.5); }
+        else if (e.type === E.ARMOFF) { clang(300, 0.25, 0.5); tone(700, 180, 0.35, 0.16, 'triangle', 0.05); cheer(0.22, 1.1); } else if (e.type === E.HEADOFF) { tone(280, 1300, 0.28, 0.25, 'triangle'); tone(1300, 500, 0.4, 0.14, 'triangle', 0.28); cheer(0.24, 1.3); } else if (e.type === E.STICK) { tone(240, 760, 0.07, 0.3); } else if (e.type === E.DOWN) { tone(130, 40, 0.3, 0.4); clang(180, 0.12, 0.4); cheer(0.12, 0.6); } else if (e.type === E.COUNT) tone(620, 610, 0.12, 0.16, 'triangle');
+        else if (e.type === E.KO) { tone(120, 28, 0.8, 0.6); burst(300, 0.5, 0.7, 0.5, 'lowpass'); for (let i = 0; i < 6; i++) burst(2500 + Math.random() * 3000, 6, 0.06, 0.12, 'bandpass', 0.3 + i * 0.13); cheer(0.32, 2.2); } else if (e.type === E.OUT) { tone(900, 160, 0.8, 0.22, 'triangle'); tone(100, 35, 0.3, 0.4, 'sine', 0.8); cheer(0.3, 2); } else if (e.type === E.TIME) { S.bell(3); cheer(0.18, 1.2); } },
+      fan(v) { if (on) fanG.gain.setTargetAtTime(v, c.currentTime, 0.08); },
+      coin(n) { if (!on) return; for (let i = 0; i < Math.min(8, n || 3); i++) { tone(1568, 1560, 0.08, 0.09, 'square', i * 0.07); tone(2093, 2090, 0.14, 0.09, 'square', i * 0.07 + 0.03); } }, click() { if (on) tone(640, 520, 0.05, 0.09, 'triangle'); },
+      fanfare() { if (!on) return; [[523, 0], [659, 0.13], [784, 0.26], [1047, 0.42], [784, 0.62], [1047, 0.76]].forEach(a => { tone(a[0], a[0], 0.3, 0.13, 'square', a[1]); tone(a[0] / 2, a[0] / 2, 0.3, 0.1, 'triangle', a[1]); }); cheer(0.3, 2.5); }
+    }; return S;
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : self);

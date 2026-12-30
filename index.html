@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AI 격투 도박장</title>
+<meta name="claude:search" content="스스로 진화한 고물 로봇들이 양은쟁반 위에서 토너먼트로 싸우는 3D 웹 게임. 배당을 보고 가짜 코인으로 이길 로봇을 맞히고, 이긴 로봇끼리 섞여 다음 세대가 나옵니다. 내 로봇을 설계해 훈련시키고 대회에 내보낼 수 있고, 챔피언의 족보가 남습니다. 주황 천막 아래 요구르트 병 관중이 있는 슬랩스틱 분위기. 로봇 배틀, 배틀봇, 진화 시뮬레이션.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main id="stage" aria-label="쟁반 경기장">
+  <canvas id="view" tabindex="0" aria-label="로봇들이 싸우는 양은쟁반. 끌면 시점이 돌고 휠로 확대합니다."></canvas>
+  <header id="head"><h1>AI 격투 도박장</h1><p id="where">로봇을 조립하는 중이에요</p></header>
+  <div id="hud" hidden>
+    <div class="side red"><b id="nameA"></b><span class="bar"><i id="hpA"></i></span><small id="noteA"></small></div>
+    <strong id="clock">25</strong>
+    <div class="side blue"><b id="nameB"></b><span class="bar"><i id="hpB"></i></span><small id="noteB"></small></div>
+  </div>
+  <p id="count" aria-hidden="true" hidden></p>
+  <p id="cast" aria-live="polite" hidden><b id="castWho"></b><span id="castSay"></span></p>
+  <div id="tools">
+    <button id="sound" type="button" aria-pressed="false">소리 켜기</button>
+    <button id="speed" type="button">1배속</button>
+    <button id="skip" type="button" hidden>결과만 보기</button>
+    <button id="stopShow" type="button" hidden>그만 보기</button>
+  </div>
+</main>
+<aside id="panel">
+  <div id="purse"><strong><span id="coins">1,000</span>코인</strong><span>가짜 코인이에요. 진짜 돈과는 상관없어요.</span></div>
+  <div id="tabs" role="tablist" aria-label="메뉴">
+    <button id="tab-cup" type="button" role="tab" aria-controls="page-cup" aria-selected="true">대회</button>
+    <button id="tab-mine" type="button" role="tab" aria-controls="page-mine" aria-selected="false" tabindex="-1">내 로봇</button>
+    <button id="tab-hall" type="button" role="tab" aria-controls="page-hall" aria-selected="false" tabindex="-1">챔피언</button>
+    <button id="tab-lab" type="button" role="tab" aria-controls="page-lab" aria-selected="false" tabindex="-1">진화 구경</button>
+  </div>
+  <section id="page-cup" role="tabpanel" aria-labelledby="tab-cup">
+    <div id="intro" hidden>
+      <h2>누가 이길까요?</h2>
+      <p>고물 로봇 여덟 대가 쟁반 위에서 싸워요. 몸도 싸우는 버릇도 스스로 진화한 거예요. 배당을 보고 이길 로봇을 맞혀 보세요.</p>
+      <button id="begin" type="button" class="main">1,000코인 받고 시작하기</button>
+    </div>
+    <div id="card"></div>
+    <div id="tree"></div>
+  </section>
+  <section id="page-mine" role="tabpanel" aria-labelledby="tab-mine" hidden></section>
+  <section id="page-hall" role="tabpanel" aria-labelledby="tab-hall" hidden></section>
+  <section id="page-lab" role="tabpanel" aria-labelledby="tab-lab" hidden></section>
+  <footer id="foot"><button id="reset" type="button">처음부터 다시 하기</button><a href="https://github.com/MoriochoRadio/ai-robot-arena">만든 방법과 잰 숫자</a></footer>
+</aside>
+<script src="vendor/three.min.js?v=1"></script>
+<script src="src/arena.wasm.js?v=1"></script>
+<script src="src/part.js?v=1"></script>
+<script src="src/sim.js?v=1"></script>
+<script src="src/evolve.js?v=1"></script>
+<script src="src/camp.js?v=1"></script>
+<script src="src/worker.js?v=1"></script>
+<script src="src/look.js?v=1"></script>
+<script src="src/house.js?v=1"></script>
+<script src="src/cast.js?v=1"></script>
+<script src="src/sound.js?v=1"></script>
+<script src="src/camera.js?v=1"></script>
+<script src="src/render.js?v=1"></script>
+<script src="src/flat.js?v=1"></script>
+<script src="data/robots.js?v=1"></script>
+<script src="src/app.js?v=1"></script>
+</body>
+</html>
