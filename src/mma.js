@@ -42,7 +42,11 @@ AR_PART(function (root) {
   MM.STYLES = [{ id: 0, name: '주먹파' }, { id: 1, name: '발차기파' }, { id: 2, name: '근접파' }, { id: 3, name: '넘기기파' }, { id: 4, name: '거리파' }];
   MM.COLORS = ['#f08a24', '#2f8a58', '#8e4fb0', '#1c7890', '#b9a22e'];
   // prof: 도장마다 잰 평균 행동. 실제 행동이 어느 도장의 평균과 가장 닮았는지로 이름을 붙임
+  // 도장별 평균 버릇: 유전자에서 가장 많이 섞은 도장으로 묶음
+  MM.profiles = list => { const S = [0, 1, 2, 3, 4].map(() => Array(8).fill(0)), n = [0, 0, 0, 0, 0]; for (const f of list) { const k = MM.gymOf(f.g); n[k]++; for (let i = 0; i < 8; i++) S[k][i] += f.hab[i]; } return S.map((s, k) => s.map(v => v / Math.max(1, n[k]))); };
   MM.styleOf = (h, avg, prof) => { if (!h || !avg || !prof) return null; let b = 0, bd = 1e9; prof.forEach((p, k) => { let d = 0; for (let i = 0; i < 8; i++) { const e = 0.15 * avg[i], x = Math.log((h[i] + e) / (p[i] + e)); d += x * x * (i > 5 ? 9 : 1); } if (d < bd) { bd = d; b = k; } }); return MM.STYLES[b]; };
   // 배당에 넣는 공개 숫자
-  MM.features = (a, b, la, lb, h) => { const lg = AR.house.logit; return [lg(a.spar) - lg(b.spar), (a.d.mass - b.d.mass) / 10, (a.d.reach - b.d.reach) * 10, (a.d.power - b.d.power) / 10, h ? lg(h) : 0, (a.champ ? 1 : 0) - (b.champ ? 1 : 0), a.g[5] - b.g[5], a.g[6] - b.g[6], a.g[7] - b.g[7], a.g[8] - b.g[8], (a.kind === 'child' ? 1 : 0) - (b.kind === 'child' ? 1 : 0)]; };
+  // 도장끼리의 상성: 화면에 보여 주는 상성표에서 가져온 유불리와, 어느 도장인지
+  MM.tab = null; MM.clash = (x, y) => { const top = z => { let b = 0; for (let i = 1; i < 5; i++) if (z[i] > z[b]) b = i; return b; }, i = top(x), j = top(y), l = v => Math.log(Math.max(2, Math.min(98, v)) / (100 - Math.max(2, Math.min(98, v)))); return [i === j || !MM.tab ? 0 : (l(MM.tab[i][j]) - l(MM.tab[j][i])) / 2].concat([0, 1, 2, 3].map(k => (i === k) - (j === k))); };
+  MM.features = (a, b, la, lb, h) => { const lg = AR.house.logit; return [lg(a.spar) - lg(b.spar), (a.d.mass - b.d.mass) / 10, (a.d.reach - b.d.reach) * 10, (a.d.power - b.d.power) / 10, h ? lg(h) : 0, (a.champ ? 1 : 0) - (b.champ ? 1 : 0), a.g[5] - b.g[5], a.g[6] - b.g[6], a.g[7] - b.g[7], a.g[8] - b.g[8], (a.kind === 'child' ? 1 : 0) - (b.kind === 'child' ? 1 : 0)].concat(MM.clash(a.g.slice(5, 10), b.g.slice(5, 10))); };
 });
